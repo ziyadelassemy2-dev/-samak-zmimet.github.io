@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Samak Zmimet — Restaurant de fruits de mer et cuisine marocaine authentique. Saveurs de la Mer à Rabat." />
+  <meta name="keywords" content="restaurant, fruits de mer, cuisine marocaine, poisson, Rabat, Samak Zmimet" />
+  <title>Samak Zmimet — Saveurs de la Mer & Cuisine Marocaine</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // ⚠️  REPLACE with your own Firebase config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    window._db = db;
+    window._collection = collection;
+    window._addDoc = addDoc;
+    window._getDocs = getDocs;
+    window._serverTimestamp = serverTimestamp;
+    window._firebaseReady = true;
+    document.dispatchEvent(new Event("firebaseReady"));
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM
+    ============================================================ */
+    :root {
+      --ocean: #0b2740;
+      --ocean-mid: #143d5c;
+      --ocean-light: #1e5a82;
+      --sand: #f5e6c8;
+      --sand-dark: #e8d0a0;
+      --coral: #c85a3c;
+      --coral-light: #e07050;
+      --gold: #d4a847;
+      --gold-light: #f0c860;
+      --cream: #fdf8f0;
+      --white: #ffffff;
+      --text-dark: #1a1a1a;
+      --text-mid: #4a4a4a;
+      --text-light: #8a8a8a;
+      --shadow: 0 20px 60px rgba(11,39,64,0.15);
+      --shadow-sm: 0 4px 20px rgba(11,39,64,0.10);
+      --radius: 12px;
+      --radius-lg: 24px;
+      --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-dark);
+      background: var(--cream);
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ============================================================
+       UTILITIES
+    ============================================================ */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
+      letter-spacing: 3px; text-transform: uppercase; color: var(--coral);
+      margin-bottom: 16px;
+    }
+    .section-tag::before, .section-tag::after {
+      content: ''; display: block; width: 30px; height: 1px; background: var(--coral);
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 700;
+      color: var(--ocean);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .section-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-mid);
+      font-weight: 300;
+      max-width: 600px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: 4px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: pointer; border: none; transition: var(--transition);
+    }
+    .btn-primary {
+      background: var(--coral); color: var(--white);
+      box-shadow: 0 8px 30px rgba(200,90,60,0.35);
+    }
+    .btn-primary:hover { background: var(--coral-light); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,90,60,0.45); }
+    .btn-outline {
+      background: transparent; color: var(--white);
+      border: 1.5px solid rgba(255,255,255,0.6);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: var(--white); }
+    .btn-gold { background: var(--gold); color: var(--ocean); box-shadow: 0 8px 30px rgba(212,168,71,0.35); }
+    .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 20px 0; transition: var(--transition);
+    }
+    #navbar.scrolled {
+      background: rgba(11,39,64,0.97);
+      backdrop-filter: blur(20px);
+      padding: 12px 0;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .nav-logo-icon {
+      width: 48px; height: 48px; background: var(--coral);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .nav-logo-text { display: flex; flex-direction: column; }
+    .nav-logo-text span:first-child {
+      font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700;
+      color: var(--white); line-height: 1.1;
+    }
+    .nav-logo-text span:last-child {
+      font-family: 'Cormorant Garamond', serif; font-size: 11px;
+      color: var(--gold); letter-spacing: 2px; text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 36px; list-style: none;
+    }
+    .nav-links a {
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 400;
+      color: rgba(255,255,255,0.8); letter-spacing: 1px; text-transform: uppercase;
+      position: relative; transition: var(--transition);
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 1px;
+      background: var(--gold); transform: scaleX(0); transition: var(--transition);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-phone {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--gold); font-size: 13px; font-weight: 500;
+    }
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 8px; background: none; border: none;
+    }
+    .hamburger span {
+      display: block; width: 26px; height: 2px; background: var(--white);
+      transition: var(--transition);
+    }
+    .mobile-menu {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--ocean); z-index: 999; flex-direction: column;
+      align-items: center; justify-content: center; gap: 40px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Playfair Display', serif; font-size: 28px;
+      color: var(--white); transition: var(--transition);
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+    .mobile-close {
+      position: absolute; top: 24px; right: 24px;
+      font-size: 28px; color: var(--white); background: none; border: none; cursor: pointer;
+    }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    #hero {
+      min-height: 100vh; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #0b2740 0%, #143d5c 40%, #1e5a82 70%, #0b3345 100%);
+    }
+    /* Animated wave pattern overlay */
+    .hero-bg::before {
+      content: ''; position: absolute; inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 40% at 50% 100%, rgba(212,168,71,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 80% 20%, rgba(30,90,130,0.5) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 40% at 10% 70%, rgba(200,90,60,0.1) 0%, transparent 40%);
+    }
+    .hero-pattern {
+      position: absolute; inset: 0; opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    /* Floating fish decorations */
+    .hero-fish {
+      position: absolute; font-size: 60px; opacity: 0.04;
+      animation: floatFish 8s ease-in-out infinite;
+    }
+    .hero-fish:nth-child(1) { top: 15%; left: 10%; animation-delay: 0s; font-size: 80px; }
+    .hero-fish:nth-child(2) { top: 60%; right: 8%; animation-delay: 3s; font-size: 50px; }
+    .hero-fish:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 5s; }
+    @keyframes floatFish {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    .hero-content {
+      position: relative; z-index: 2; text-align: center; padding: 120px 24px 80px;
+      max-width: 900px;
+      animation: heroFadeIn 1.2s cubic-bezier(0.23,1,0.32,1) forwards;
+    }
+    @keyframes heroFadeIn {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(212,168,71,0.15); border: 1px solid rgba(212,168,71,0.4);
+      color: var(--gold); padding: 8px 20px; border-radius: 100px;
+      font-size: 12px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 32px; backdrop-filter: blur(10px);
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 900; color: var(--white); line-height: 1;
+      margin-bottom: 8px;
+    }
+    .hero-title span { color: var(--gold); font-style: italic; }
+    .hero-slogan {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: rgba(255,255,255,0.75); font-weight: 300;
+      letter-spacing: 1px; margin-bottom: 48px;
+    }
+    .hero-divider {
+      width: 60px; height: 2px; background: var(--gold);
+      margin: 0 auto 48px; opacity: 0.6;
+    }
+    .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .hero-scroll {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: rgba(255,255,255,0.4); font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; z-index: 2;
+      animation: scrollBounce 2s ease-in-out infinite;
+    }
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+    .hero-scroll i { font-size: 18px; }
+    /* Wave bottom */
+    .hero-wave {
+      position: absolute; bottom: -1px; left: 0; right: 0; z-index: 3;
+    }
+    .hero-wave svg { display: block; }
+
+    /* ============================================================
+       ABOUT
+    ============================================================ */
+    #about { padding: 100px 0; background: var(--cream); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-img-main {
+      width: 100%; aspect-ratio: 4/5; border-radius: var(--radius-lg);
+      background: linear-gradient(160deg, var(--ocean-mid) 0%, var(--ocean) 100%);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      position: relative;
+    }
+    .about-img-main::after {
+      content: '🐟'; font-size: 120px; opacity: 0.15; position: absolute;
+    }
+    .about-img-placeholder {
+      font-size: 100px; opacity: 0.3;
+    }
+    .about-img-accent {
+      position: absolute; bottom: -24px; right: -24px;
+      width: 160px; height: 160px; border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--coral) 0%, var(--gold) 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow); flex-direction: column; gap: 4px;
+    }
+    .about-img-accent strong {
+      font-family: 'Playfair Display', serif; font-size: 36px;
+      font-weight: 900; color: var(--white);
+    }
+    .about-img-accent span {
+      font-size: 11px; color: rgba(255,255,255,0.8);
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .about-badges {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--white); border: 1px solid var(--sand-dark);
+      padding: 8px 16px; border-radius: 100px;
+      font-size: 13px; color: var(--ocean); font-weight: 500;
+      box-shadow: var(--shadow-sm);
+    }
+    .badge i { color: var(--coral); font-size: 14px; }
+    .about-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px;
+    }
+    .stat-card {
+      background: var(--ocean); padding: 24px 16px; border-radius: var(--radius);
+      text-align: center;
+    }
+    .stat-card .num {
+      font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--gold);
+    }
+    .stat-card .label {
+      font-size: 12px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;
+    }
+
+    /* ============================================================
+       MENU
+    ============================================================ */
+    #menu { padding: 100px 0; background: var(--ocean); }
+    #menu .section-title { color: var(--white); }
+    #menu .section-subtitle { color: rgba(255,255,255,0.6); }
+    .menu-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin: 48px 0 40px;
+    }
+    .menu-tab {
+      padding: 10px 24px; border-radius: 100px;
+      font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.6); background: transparent;
+      transition: var(--transition);
+    }
+    .menu-tab.active, .menu-tab:hover {
+      background: var(--coral); border-color: var(--coral); color: var(--white);
+    }
+    .menu-category { display: none; }
+    .menu-category.active { display: block; }
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;
+    }
+    .menu-item {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius); padding: 20px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: var(--transition); position: relative; overflow: hidden;
+    }
+    .menu-item::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--coral); transform: scaleY(0); transition: var(--transition);
+    }
+    .menu-item:hover { background: rgba(255,255,255,0.08); transform: translateX(4px); }
+    .menu-item:hover::before { transform: scaleY(1); }
+    .menu-item-name {
+      font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 500;
+      color: var(--white);
+    }
+    .menu-item-desc {
+      font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 4px;
+    }
+    .menu-item-price {
+      font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700;
+      color: var(--gold); white-space: nowrap; margin-left: 16px;
+    }
+
+    /* ============================================================
+       SERVICES
+    ============================================================ */
+    #services { padding: 100px 0; background: var(--white); }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px;
+      margin-top: 60px;
+    }
+    .service-card {
+      background: var(--cream); border-radius: var(--radius-lg); padding: 36px 24px;
+      text-align: center; transition: var(--transition); border: 1px solid transparent;
+      position: relative; overflow: hidden;
+    }
+    .service-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--ocean) 0%, var(--ocean-mid) 100%);
+      opacity: 0; transition: var(--transition);
+    }
+    .service-card:hover { border-color: var(--ocean); transform: translateY(-8px); box-shadow: var(--shadow); }
+    .service-card:hover::after { opacity: 1; }
+    .service-card:hover .service-icon,
+    .service-card:hover .service-title,
+    .service-card:hover .service-desc { color: var(--white); position: relative; z-index: 1; }
+    .service-card:hover .service-icon { color: var(--gold); }
+    .service-icon { font-size: 36px; color: var(--coral); margin-bottom: 16px; display: block; }
+    .service-title {
+      font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700;
+      color: var(--ocean); margin-bottom: 8px; position: relative; z-index: 1;
+    }
+    .service-desc { font-size: 13px; color: var(--text-mid); line-height: 1.6; position: relative; z-index: 1; }
+
+    /* ============================================================
+       ACCESSIBILITY & FAMILY
+    ============================================================ */
+    #access { padding: 80px 0; background: linear-gradient(135deg, var(--sand) 0%, var(--cream) 100%); }
+    .access-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 60px;
+    }
+    .access-card {
+      background: var(--white); border-radius: var(--radius-lg); padding: 40px;
+      box-shadow: var(--shadow-sm);
+    }
+    .access-card-icon {
+      width: 64px; height: 64px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin-bottom: 20px;
+    }
+    .access-card-icon.blue { background: rgba(11,39,64,0.1); color: var(--ocean); }
+    .access-card-icon.coral { background: rgba(200,90,60,0.1); color: var(--coral); }
+    .access-card h3 {
+      font-family: 'Playfair Display', serif; font-size: 22px;
+      color: var(--ocean); margin-bottom: 16px;
+    }
+    .access-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .access-list li {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--text-mid);
+    }
+    .access-list li i { color: var(--coral); font-size: 14px; }
+
+    /* ============================================================
+       GALLERY
+    ============================================================ */
+    #gallery { padding: 100px 0; background: var(--cream); }
+    .gallery-intro { text-align: center; margin-bottom: 60px; }
+    .gallery-intro .section-subtitle { margin: 0 auto; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(2, 240px);
+      gap: 12px;
+    }
+    .gallery-item {
+      border-radius: var(--radius); overflow: hidden; position: relative;
+      cursor: pointer; transition: var(--transition);
+    }
+    .gallery-item:hover { transform: scale(1.02); z-index: 2; }
+    .gallery-item:nth-child(1) { grid-column: 1 / 3; grid-row: 1 / 3; }
+    .gallery-item:nth-child(2) { grid-column: 3 / 5; }
+    .gallery-item:nth-child(3) { grid-column: 5 / 7; }
+    .gallery-item:nth-child(4) { grid-column: 3 / 5; }
+    .gallery-item:nth-child(5) { grid-column: 5 / 7; }
+    .gallery-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; position: relative; overflow: hidden;
+    }
+    .gallery-placeholder .emoji { font-size: 48px; z-index: 1; }
+    .gallery-placeholder .name {
+      font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700;
+      color: var(--white); z-index: 1; text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+    .gallery-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(11,39,64,0.6); opacity: 0; transition: var(--transition);
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay i { font-size: 32px; color: var(--white); }
+    /* Gallery colors */
+    .gal-1 { background: linear-gradient(135deg, #1e5a82 0%, #0b2740 100%); }
+    .gal-2 { background: linear-gradient(135deg, #c85a3c 0%, #7a2010 100%); }
+    .gal-3 { background: linear-gradient(135deg, #2d7a4f 0%, #1a4a2f 100%); }
+    .gal-4 { background: linear-gradient(135deg, #8b5e3c 0%, #4a2010 100%); }
+    .gal-5 { background: linear-gradient(135deg, #d4a847 0%, #8a6020 100%); }
+    /* Replace tip */
+    .gallery-replace-tip {
+      text-align: center; margin-top: 24px;
+      font-size: 13px; color: var(--text-light);
+    }
+    .gallery-replace-tip code {
+      background: var(--sand-dark); padding: 2px 8px; border-radius: 4px;
+      font-family: monospace; color: var(--ocean);
+    }
+
+    /* ============================================================
+       CONTACT / RESERVATION
+    ============================================================ */
+    #contact { padding: 100px 0; background: var(--ocean); }
+    #contact .section-title { color: var(--white); }
+    #contact .section-subtitle { color: rgba(255,255,255,0.6); }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px; margin-top: 60px;
+    }
+    .contact-info { display: flex; flex-direction: column; gap: 32px; }
+    .contact-info-item {
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .contact-info-icon {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center;
+      color: var(--gold); font-size: 18px; flex-shrink: 0;
+    }
+    .contact-info-text strong {
+      display: block; color: var(--white); font-size: 14px; margin-bottom: 4px;
+    }
+    .contact-info-text span, .contact-info-text a {
+      color: rgba(255,255,255,0.55); font-size: 14px;
+    }
+    .contact-info-text a:hover { color: var(--gold); }
+    .hours-grid {
+      background: rgba(255,255,255,0.05); border-radius: var(--radius);
+      padding: 24px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .hours-grid h4 {
+      font-family: 'Playfair Display', serif; color: var(--gold);
+      font-size: 16px; margin-bottom: 16px;
+    }
+    .hours-row {
+      display: flex; justify-content: space-between;
+      font-size: 13px; color: rgba(255,255,255,0.6); padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .hours-row:last-child { border-bottom: none; }
+    .hours-row span:last-child { color: var(--gold-light); }
+    /* Form */
+    .reservation-form {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg); padding: 48px;
+    }
+    .reservation-form h3 {
+      font-family: 'Playfair Display', serif; font-size: 24px;
+      color: var(--white); margin-bottom: 32px;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.5);
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px; padding: 14px 16px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--white);
+      transition: var(--transition); outline: none;
+      appearance: none;
+    }
+    .form-group select option { background: var(--ocean); color: var(--white); }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: rgba(255,255,255,0.3); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold); background: rgba(255,255,255,0.1);
+      box-shadow: 0 0 0 3px rgba(212,168,71,0.15);
+    }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-submit {
+      margin-top: 8px; width: 100%; justify-content: center;
+      font-size: 14px; padding: 16px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: #1a7a4a; color: var(--white); padding: 16px 32px;
+      border-radius: 100px; font-size: 14px; font-weight: 500;
+      z-index: 9999; transition: transform 0.4s cubic-bezier(0.23,1,0.32,1);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 10px;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.error { background: var(--coral); }
+
+    /* ============================================================
+       DASHBOARD
+    ============================================================ */
+    #dashboard-section {
+      padding: 80px 0; background: var(--cream); display: none;
+    }
+    #dashboard-section.visible { display: block; }
+    .dashboard-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 32px;
+    }
+    .dashboard-access {
+      text-align: center; padding: 60px 24px;
+    }
+    .dashboard-access input {
+      background: var(--white); border: 2px solid var(--sand-dark);
+      border-radius: 8px; padding: 12px 20px; font-size: 14px;
+      outline: none; width: 260px; margin-right: 12px;
+    }
+    .reservations-table {
+      width: 100%; border-collapse: collapse; font-size: 14px;
+      background: var(--white); border-radius: var(--radius-lg); overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .reservations-table thead { background: var(--ocean); color: var(--white); }
+    .reservations-table th, .reservations-table td {
+      padding: 14px 20px; text-align: left;
+    }
+    .reservations-table tr:not(:first-child) { border-top: 1px solid var(--sand); }
+    .reservations-table tr:hover td { background: var(--cream); }
+    #dashboardBtn {
+      position: fixed; bottom: 30px; right: 30px;
+      background: var(--ocean); color: var(--gold); border: 2px solid var(--gold);
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; cursor: pointer; box-shadow: var(--shadow);
+      transition: var(--transition); z-index: 500;
+    }
+    #dashboardBtn:hover { background: var(--gold); color: var(--ocean); transform: scale(1.1); }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      background: #060f17; color: rgba(255,255,255,0.55); padding: 80px 0 40px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px;
+      padding-bottom: 60px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-brand p {
+      font-size: 14px; line-height: 1.8; margin: 20px 0 24px;
+    }
+    .footer-social { display: flex; gap: 12px; }
+    .social-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.6); font-size: 16px; transition: var(--transition);
+    }
+    .social-btn:hover { background: var(--coral); color: var(--white); transform: translateY(-3px); }
+    .footer-col h4 {
+      font-family: 'Playfair Display', serif; color: var(--white);
+      font-size: 16px; margin-bottom: 20px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul li a {
+      font-size: 13px; color: rgba(255,255,255,0.5); transition: var(--transition);
+    }
+    .footer-col ul li a:hover { color: var(--gold); padding-left: 4px; }
+    .footer-contact-item {
+      display: flex; gap: 10px; margin-bottom: 12px; font-size: 13px;
+    }
+    .footer-contact-item i { color: var(--gold); margin-top: 2px; font-size: 14px; }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 32px; font-size: 12px;
+    }
+
+    /* ============================================================
+       SCROLL ANIMATIONS
+    ============================================================ */
+    .reveal {
+      opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-phone { display: none; }
+      .hamburger { display: flex; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .about-visual { order: -1; }
+      .access-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+      .gallery-grid {
+        grid-template-columns: 1fr 1fr; grid-template-rows: auto;
+      }
+      .gallery-item:nth-child(1) { grid-column: 1 / 3; grid-row: auto; }
+      .gallery-item:nth-child(n) { grid-column: auto; grid-row: auto; }
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+      .reservation-form { padding: 32px 24px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .about-stats { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .about-stats { grid-template-columns: 1fr 1fr; }
+      .services-grid { grid-template-columns: 1fr 1fr; }
+      .hero-actions { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVBAR
+============================================================ -->
+<nav id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo">
+        <div class="nav-logo-icon">🐟</div>
+        <div class="nav-logo-text">
+          <span>Samak Zmimet</span>
+          <span>Fruits de Mer & Cuisine Marocaine</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#hero">Accueil</a></li>
+        <li><a href="#about">À Propos</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#gallery">Galerie</a></li>
+        <li><a href="#contact">Réserver</a></li>
+      </ul>
+      <a href="tel:0808658852" class="nav-phone">
+        <i class="fa fa-phone"></i> 0808 658 852
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose"><i class="fa fa-times"></i></button>
+  <a href="#hero" class="mobile-link">Accueil</a>
+  <a href="#about" class="mobile-link">À Propos</a>
+  <a href="#menu" class="mobile-link">Menu</a>
+  <a href="#services" class="mobile-link">Services</a>
+  <a href="#gallery" class="mobile-link">Galerie</a>
+  <a href="#contact" class="mobile-link">Réserver</a>
+</div>
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-fish">🐠</div>
+  <div class="hero-fish">🦐</div>
+  <div class="hero-fish">🦑</div>
+
+  <div class="hero-content container">
+    <div class="hero-badge">✦ Restaurant Marocain de Fruits de Mer ✦</div>
+    <h1 class="hero-title">Samak <span>Zmimet</span></h1>
+    <p class="hero-slogan">Saveurs de la Mer &amp; Cuisine Marocaine</p>
+    <div class="hero-divider"></div>
+    <div class="hero-actions">
+      <a href="#menu" class="btn btn-primary"><i class="fa fa-utensils"></i> Voir le Menu</a>
+      <a href="#contact" class="btn btn-outline"><i class="fa fa-calendar"></i> Réserver</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>Découvrir</span>
+    <i class="fa fa-chevron-down"></i>
+  </div>
+
+  <div class="hero-wave">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:80px;">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#fdf8f0"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ============================================================
+     ABOUT
+============================================================ -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="about-img-main">
+          <!-- Replace src with your actual image: <img src="about-photo.jpg" alt="Samak Zmimet restaurant interior" style="width:100%;height:100%;object-fit:cover;"> -->
+          <div class="about-img-placeholder">🐟</div>
+        </div>
+        <div class="about-img-accent">
+          <strong>100%</strong>
+          <span>Frais</span>
+        </div>
+      </div>
+      <div class="about-content">
+        <span class="section-tag">Notre Histoire</span>
+        <h2 class="section-title reveal">Une Passion pour<br>la Mer &amp; les Saveurs</h2>
+        <p class="section-subtitle reveal" style="margin-bottom:24px;">
+          Samak Zmimet est un restaurant authentique dédié aux fruits de mer frais et à la cuisine marocaine traditionnelle. Notre passion : vous offrir le meilleur de la mer dans une ambiance chaleureuse et conviviale.
+        </p>
+        <p class="reveal" style="font-size:14px;color:var(--text-mid);line-height:1.8;margin-bottom:32px;">
+          Prisé des touristes, des groupes et des étudiants universitaires, notre restaurant propose une atmosphère décontractée, cosy et tendance — l'endroit idéal pour un repas en famille, entre amis ou en groupe. Nous mettons un point d'honneur à sourcer des produits frais et de qualité, préparés avec amour selon les recettes ancestrales marocaines.
+        </p>
+        <div class="about-badges reveal">
+          <span class="badge"><i class="fa fa-leaf"></i> Produits Frais</span>
+          <span class="badge"><i class="fa fa-fire"></i> Cuisine Authentique</span>
+          <span class="badge"><i class="fa fa-users"></i> Groupes Bienvenus</span>
+          <span class="badge"><i class="fa fa-star"></i> Très Apprécié</span>
+          <span class="badge"><i class="fa fa-graduation-cap"></i> Étudiant-Friendly</span>
+          <span class="badge"><i class="fa fa-globe"></i> Touristes Bienvenus</span>
+        </div>
+        <div class="about-stats reveal reveal-delay-2">
+          <div class="stat-card"><div class="num">100%</div><div class="label">Produits Frais</div></div>
+          <div class="stat-card"><div class="num">20+</div><div class="label">Plats au Menu</div></div>
+          <div class="stat-card"><div class="num">★4.5</div><div class="label">Note Client</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MENU
+============================================================ -->
+<section id="menu">
+  <div class="container">
+    <div style="text-align:center;">
+      <span class="section-tag" style="color:var(--gold);">Notre Carte</span>
+      <h2 class="section-title reveal">Menu Complet</h2>
+      <p class="section-subtitle reveal" style="margin:0 auto;">Des saveurs authentiques préparées avec les meilleurs produits de la mer.</p>
+    </div>
+
+    <div class="menu-tabs reveal">
+      <button class="menu-tab active" data-cat="entrees">Entrées Chaudes</button>
+      <button class="menu-tab" data-cat="poissons">Poissons</button>
+      <button class="menu-tab" data-cat="pizzas">Pizzas &amp; Sandwichs</button>
+      <button class="menu-tab" data-cat="boissons">Boissons</button>
+    </div>
+
+    <!-- Entrées Chaudes -->
+    <div class="menu-category active" id="cat-entrees">
+      <div class="menu-grid">
+        <div class="menu-item"><div><div class="menu-item-name">Aile Dinde</div><div class="menu-item-desc">Grillée avec épices marocaines</div></div><div class="menu-item-price">40 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Tajine Viande Hachée</div><div class="menu-item-desc">Tajine traditionnel aux œufs</div></div><div class="menu-item-price">40 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Tajine Pil Pil</div><div class="menu-item-desc">Savoureux tajine aux crevettes</div></div><div class="menu-item-price">40 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Soupe de Poisson</div><div class="menu-item-desc">Soupe maison aux saveurs marines</div></div><div class="menu-item-price">20 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Bissara</div><div class="menu-item-desc">Soupe de fèves traditionnelle</div></div><div class="menu-item-price">10 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Soupe Marocaine (Harira)</div><div class="menu-item-desc">La célèbre harira maison</div></div><div class="menu-item-price">10 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Brochette de Poisson</div><div class="menu-item-desc">Brochettes marinées grillées</div></div><div class="menu-item-price">40 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Salade de Poisson</div><div class="menu-item-desc">Salade fraîche aux fruits de mer</div></div><div class="menu-item-price">30 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Salade Niçoise</div><div class="menu-item-desc">Thon, olives, légumes frais</div></div><div class="menu-item-price">30 DH</div></div>
+      </div>
+    </div>
+
+    <!-- Poissons -->
+    <div class="menu-category" id="cat-poissons">
+      <div class="menu-grid">
+        <div class="menu-item"><div><div class="menu-item-name">Sardine Grillée</div><div class="menu-item-desc">Sardines fraîches du jour</div></div><div class="menu-item-price">30 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Calamars Frits</div><div class="menu-item-desc">Calamars croustillants, sauce citron</div></div><div class="menu-item-price">50 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Crevettes Grillées</div><div class="menu-item-desc">Crevettes entières grillées</div></div><div class="menu-item-price">60 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Maquereau au Four</div><div class="menu-item-desc">Maquereau aux herbes au four</div></div><div class="menu-item-price">40 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Loup de Mer Grillé</div><div class="menu-item-desc">Bar grillé, légumes de saison</div></div><div class="menu-item-price">70 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Tajine de Poisson</div><div class="menu-item-desc">Tajine mijoté aux légumes</div></div><div class="menu-item-price">55 DH</div></div>
+      </div>
+    </div>
+
+    <!-- Pizzas & Sandwichs -->
+    <div class="menu-category" id="cat-pizzas">
+      <div class="menu-grid">
+        <div class="menu-item"><div><div class="menu-item-name">Pizza Margherita</div><div class="menu-item-desc">Tomate, mozzarella, basilic</div></div><div class="menu-item-price">45 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Pizza Fruits de Mer</div><div class="menu-item-desc">Crevettes, calamars, sauce marine</div></div><div class="menu-item-price">65 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Pizza Thon</div><div class="menu-item-desc">Thon, olives, oignon, poivron</div></div><div class="menu-item-price">55 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Sandwich Poisson</div><div class="menu-item-desc">Poisson grillé, sauce maison</div></div><div class="menu-item-price">25 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Sandwich Crevettes</div><div class="menu-item-desc">Crevettes, salade, sauce cocktail</div></div><div class="menu-item-price">35 DH</div></div>
+      </div>
+    </div>
+
+    <!-- Boissons -->
+    <div class="menu-category" id="cat-boissons">
+      <div class="menu-grid">
+        <div class="menu-item"><div><div class="menu-item-name">Thé Marocain</div><div class="menu-item-desc">Thé à la menthe fraîche</div></div><div class="menu-item-price">8 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Jus Frais</div><div class="menu-item-desc">Orange, citron, grenade — de saison</div></div><div class="menu-item-price">15 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Eau Minérale</div><div class="menu-item-desc">Eau plate ou gazeuse</div></div><div class="menu-item-price">5 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Soda</div><div class="menu-item-desc">Cola, Sprite, Fanta</div></div><div class="menu-item-price">10 DH</div></div>
+        <div class="menu-item"><div><div class="menu-item-name">Café</div><div class="menu-item-desc">Café express ou café au lait</div></div><div class="menu-item-price">8 DH</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SERVICES
+============================================================ -->
+<section id="services">
+  <div class="container">
+    <div style="text-align:center;">
+      <span class="section-tag">Ce Que Nous Offrons</span>
+      <h2 class="section-title reveal">Nos Services</h2>
+      <p class="section-subtitle reveal" style="margin:0 auto;">Pour chaque occasion, nous avons la formule idéale.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal"><i class="fa fa-chair service-icon"></i><div class="service-title">Terrasse Extérieure</div><div class="service-desc">Profitez de nos tables en plein air dans un cadre agréable.</div></div>
+      <div class="service-card reveal reveal-delay-1"><i class="fa fa-motorcycle service-icon"></i><div class="service-title">Livraison à Domicile</div><div class="service-desc">Livraison rapide à votre porte. Appelez le 06.31.05.94.70</div></div>
+      <div class="service-card reveal reveal-delay-2"><i class="fa fa-bag-shopping service-icon"></i><div class="service-title">À Emporter</div><div class="service-desc">Commandez et récupérez vos plats facilement.</div></div>
+      <div class="service-card reveal reveal-delay-3"><i class="fa fa-utensils service-icon"></i><div class="service-title">Sur Place</div><div class="service-desc">Savourez vos plats dans notre salle confortable et chaleureuse.</div></div>
+      <div class="service-card reveal"><i class="fa fa-star service-icon"></i><div class="service-title">Traiteur &amp; Événements</div><div class="service-desc">Nous assurons le service traiteur pour vos événements et célébrations.</div></div>
+      <div class="service-card reveal reveal-delay-1"><i class="fa fa-concierge-bell service-icon"></i><div class="service-title">Service à Table</div><div class="service-desc">Un service attentionné et personnalisé pour chaque convive.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ACCESSIBILITY & FAMILY
+============================================================ -->
+<section id="access">
+  <div class="container">
+    <div style="text-align:center;">
+      <span class="section-tag">Confort &amp; Inclusion</span>
+      <h2 class="section-title reveal">Accessibilité &amp; Famille</h2>
+      <p class="section-subtitle reveal" style="margin:0 auto;">Nous accueillons tout le monde avec soin et bienveillance.</p>
+    </div>
+    <div class="access-grid">
+      <div class="access-card reveal">
+        <div class="access-card-icon blue"><i class="fa fa-wheelchair"></i></div>
+        <h3>Accessibilité PMR</h3>
+        <ul class="access-list">
+          <li><i class="fa fa-check-circle"></i> Entrée accessible en fauteuil roulant</li>
+          <li><i class="fa fa-check-circle"></i> Places assises adaptées PMR</li>
+          <li><i class="fa fa-check-circle"></i> Toilettes accessibles</li>
+          <li><i class="fa fa-check-circle"></i> Personnel formé à l'accueil inclusif</li>
+        </ul>
+      </div>
+      <div class="access-card reveal reveal-delay-2">
+        <div class="access-card-icon coral"><i class="fa fa-baby"></i></div>
+        <h3>Famille &amp; Enfants</h3>
+        <ul class="access-list">
+          <li><i class="fa fa-check-circle"></i> Menu enfants disponible</li>
+          <li><i class="fa fa-check-circle"></i> Chaises hautes pour bébés</li>
+          <li><i class="fa fa-check-circle"></i> Atmosphère familiale et conviviale</li>
+          <li><i class="fa fa-check-circle"></i> Portions adaptées aux enfants</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     GALLERY
+============================================================ -->
+<section id="gallery">
+  <div class="container">
+    <div class="gallery-intro">
+      <span class="section-tag">Notre Cuisine</span>
+      <h2 class="section-title reveal">Galerie</h2>
+      <p class="section-subtitle reveal">Un aperçu de nos plats et de notre ambiance.</p>
+    </div>
+    <div class="gallery-grid reveal">
+      <div class="gallery-item">
+        <!-- Replace with: <img src="poissons.jpg" alt="Poissons frais grillés" style="width:100%;height:100%;object-fit:cover;"> -->
+        <div class="gallery-placeholder gal-1">
+          <span class="emoji">🐟</span>
+          <span class="name">Poissons Grillés</span>
+        </div>
+        <div class="gallery-overlay"><i class="fa fa-camera"></i></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder gal-2">
+          <span class="emoji">🍲</span>
+          <span class="name">Tajines</span>
+        </div>
+        <div class="gallery-overlay"><i class="fa fa-camera"></i></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder gal-3">
+          <span class="emoji">🐟</span>
+          <span class="name">Sardines</span>
+        </div>
+        <div class="gallery-overlay"><i class="fa fa-camera"></i></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder gal-4">
+          <span class="emoji">🦐</span>
+          <span class="name">Crevettes</span>
+        </div>
+        <div class="gallery-overlay"><i class="fa fa-camera"></i></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder gal-5">
+          <span class="emoji">🍕</span>
+          <span class="name">Pizzas Maison</span>
+        </div>
+        <div class="gallery-overlay"><i class="fa fa-camera"></i></div>
+      </div>
+    </div>
+    <p class="gallery-replace-tip reveal">
+      💡 Pour ajouter vos vraies photos, remplacez les <code>gallery-placeholder</code> par une balise <code>&lt;img src="votre-photo.jpg"&gt;</code>
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT / RESERVATION
+============================================================ -->
+<section id="contact">
+  <div class="container">
+    <div style="text-align:center;">
+      <span class="section-tag" style="color:var(--gold);">Nous Contacter</span>
+      <h2 class="section-title reveal">Réservez Votre Table</h2>
+      <p class="section-subtitle reveal" style="margin:0 auto;">Garantissez votre place et vivez une expérience inoubliable.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fa fa-phone"></i></div>
+          <div class="contact-info-text">
+            <strong>Téléphone Principal</strong>
+            <a href="tel:0808658852">0808 658 852</a>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fa fa-motorcycle"></i></div>
+          <div class="contact-info-text">
+            <strong>Livraison</strong>
+            <a href="tel:0631059470">06.31.05.94.70</a>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fab fa-whatsapp"></i></div>
+          <div class="contact-info-text">
+            <strong>WhatsApp</strong>
+            <a href="https://wa.me/212631059470" target="_blank">Envoyer un message</a>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fa fa-map-marker-alt"></i></div>
+          <div class="contact-info-text">
+            <strong>Adresse</strong>
+            <span>Rabat, Maroc</span>
+          </div>
+        </div>
+        <div class="hours-grid">
+          <h4>⏰ Horaires d'Ouverture</h4>
+          <div class="hours-row"><span>Lundi – Vendredi</span><span>11h00 – 22h00</span></div>
+          <div class="hours-row"><span>Samedi</span><span>11h00 – 23h00</span></div>
+          <div class="hours-row"><span>Dimanche</span><span>12h00 – 22h00</span></div>
+        </div>
+      </div>
+
+      <div class="reservation-form reveal reveal-delay-2">
+        <h3>📅 Faire une Réservation</h3>
+        <div class="form-grid" id="reservationForm">
+          <div class="form-group">
+            <label>Nom complet *</label>
+            <input type="text" id="resName" placeholder="Votre nom" required />
+          </div>
+          <div class="form-group">
+            <label>Téléphone *</label>
+            <input type="tel" id="resPhone" placeholder="06XXXXXXXX" required />
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="resDate" required />
+          </div>
+          <div class="form-group">
+            <label>Nombre de personnes *</label>
+            <select id="resGuests">
+              <option value="1">1 personne</option>
+              <option value="2" selected>2 personnes</option>
+              <option value="3">3 personnes</option>
+              <option value="4">4 personnes</option>
+              <option value="5">5 personnes</option>
+              <option value="6">6 personnes</option>
+              <option value="7+">7+ personnes</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Message / Demandes spéciales</label>
+            <textarea id="resMessage" placeholder="Allergies, occasion spéciale, besoins particuliers..."></textarea>
+          </div>
+          <div class="form-group full">
+            <button class="btn btn-gold form-submit" id="submitReservation">
+              <i class="fa fa-calendar-check"></i> Confirmer la Réservation
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:0;">
+          <div class="nav-logo-icon" style="width:44px;height:44px;font-size:20px;">🐟</div>
+          <div class="nav-logo-text">
+            <span style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:white;">Samak Zmimet</span>
+            <span style="font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;">Fruits de Mer &amp; Cuisine Marocaine</span>
+          </div>
+        </div>
+        <p>Un restaurant authentique où les saveurs de la mer rencontrent la richesse de la cuisine marocaine. Venez nous rendre visite !</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-btn" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://wa.me/212631059470" class="social-btn" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" class="social-btn" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#hero">Accueil</a></li>
+          <li><a href="#about">À Propos</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#gallery">Galerie</a></li>
+          <li><a href="#contact">Réserver</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Menu</h4>
+        <ul>
+          <li><a href="#menu">Entrées Chaudes</a></li>
+          <li><a href="#menu">Poissons</a></li>
+          <li><a href="#menu">Pizzas &amp; Sandwichs</a></li>
+          <li><a href="#menu">Boissons</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <div class="footer-contact-item"><i class="fa fa-phone"></i><a href="tel:0808658852" style="color:rgba(255,255,255,0.55);">0808 658 852</a></div>
+        <div class="footer-contact-item"><i class="fa fa-motorcycle"></i><a href="tel:0631059470" style="color:rgba(255,255,255,0.55);">06.31.05.94.70</a></div>
+        <div class="footer-contact-item"><i class="fab fa-whatsapp"></i><a href="https://wa.me/212631059470" style="color:rgba(255,255,255,0.55);">WhatsApp</a></div>
+        <div class="footer-contact-item"><i class="fa fa-map-marker-alt"></i><span>Rabat, Maroc</span></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Samak Zmimet — Tous droits réservés.</span>
+      <span>Fait avec ❤️ pour les amateurs de fruits de mer</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     DASHBOARD SECTION
+============================================================ -->
+<section id="dashboard-section">
+  <div class="container">
+    <div class="dashboard-access" id="dashboardLogin">
+      <h2 class="section-title" style="margin-bottom:24px;">Tableau de Bord — Réservations</h2>
+      <p style="margin-bottom:24px;color:var(--text-mid);">Entrez le mot de passe pour accéder aux réservations.</p>
+      <input type="password" id="dashPassword" placeholder="Mot de passe" />
+      <button class="btn btn-primary" onclick="checkDashboardPass()">Accéder</button>
+    </div>
+    <div id="dashboardContent" style="display:none;">
+      <div class="dashboard-header">
+        <h2 class="section-title">Réservations Reçues</h2>
+        <button class="btn btn-primary" onclick="loadReservations()"><i class="fa fa-refresh"></i> Rafraîchir</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="reservations-table" id="reservationsTable">
+          <thead>
+            <tr>
+              <th>Nom</th><th>Téléphone</th><th>Date</th><th>Personnes</th><th>Message</th><th>Reçu le</th>
+            </tr>
+          </thead>
+          <tbody id="reservationsBody">
+            <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-light);">Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Toast -->
+<div id="toast"><i class="fa fa-check-circle"></i> <span id="toastMsg">Réservation confirmée !</span></div>
+
+<!-- Dashboard Button -->
+<button id="dashboardBtn" title="Tableau de bord" onclick="toggleDashboard()"><i class="fa fa-lock"></i></button>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+  /* ---- Navbar scroll ---- */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ---- Mobile Menu ---- */
+  document.getElementById('hamburger').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.add('open');
+  });
+  document.getElementById('mobileClose').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.remove('open');
+  });
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.remove('open');
+    });
+  });
+
+  /* ---- Menu Tabs ---- */
+  document.querySelectorAll('.menu-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.menu-category').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('cat-' + tab.dataset.cat).classList.add('active');
+    });
+  });
+
+  /* ---- Scroll Reveal ---- */
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  /* ---- Set min date for reservation ---- */
+  const dateInput = document.getElementById('resDate');
+  if (dateInput) {
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.value = today;
+  }
+
+  /* ---- Toast ---- */
+  function showToast(msg, isError = false) {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    toastMsg.textContent = msg;
+    toast.classList.toggle('error', isError);
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4000);
+  }
+
+  /* ---- Reservation Submit ---- */
+  document.getElementById('submitReservation').addEventListener('click', async () => {
+    const name = document.getElementById('resName').value.trim();
+    const phone = document.getElementById('resPhone').value.trim();
+    const date = document.getElementById('resDate').value;
+    const guests = document.getElementById('resGuests').value;
+    const message = document.getElementById('resMessage').value.trim();
+
+    if (!name || !phone || !date) {
+      showToast('Veuillez remplir les champs obligatoires.', true);
+      return;
+    }
+
+    const btn = document.getElementById('submitReservation');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Envoi en cours...';
+
+    try {
+      if (window._firebaseReady && window._db) {
+        await window._addDoc(window._collection(window._db, 'reservations'), {
+          name, phone, date, guests, message,
+          createdAt: window._serverTimestamp()
+        });
+      } else {
+        // Demo mode — Firebase not configured
+        await new Promise(r => setTimeout(r, 1000));
+        console.log('Demo reservation:', { name, phone, date, guests, message });
+      }
+
+      showToast('✅ Réservation confirmée ! Nous vous contacterons bientôt.');
+      document.getElementById('resName').value = '';
+      document.getElementById('resPhone').value = '';
+      document.getElementById('resMessage').value = '';
+      document.getElementById('resGuests').value = '2';
+    } catch (err) {
+      console.error(err);
+      showToast('Erreur lors de l\'envoi. Veuillez réessayer ou appeler.', true);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa fa-calendar-check"></i> Confirmer la Réservation';
+    }
+  });
+
+  /* ---- Dashboard ---- */
+  const DASHBOARD_PASS = 'samak2025'; // 🔑 Change this password
+
+  function toggleDashboard() {
+    const section = document.getElementById('dashboard-section');
+    section.classList.toggle('visible');
+    if (section.classList.contains('visible')) {
+      section.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  function checkDashboardPass() {
+    const pass = document.getElementById('dashPassword').value;
+    if (pass === DASHBOARD_PASS) {
+      document.getElementById('dashboardLogin').style.display = 'none';
+      document.getElementById('dashboardContent').style.display = 'block';
+      loadReservations();
+    } else {
+      showToast('Mot de passe incorrect.', true);
+    }
+  }
+
+  async function loadReservations() {
+    const tbody = document.getElementById('reservationsBody');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;">Chargement...</td></tr>';
+
+    if (!window._firebaseReady || !window._db) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-light);">⚠️ Firebase non configuré. Ajoutez vos clés Firebase pour voir les réservations.</td></tr>';
+      return;
+    }
+
+    try {
+      const snap = await window._getDocs(window._collection(window._db, 'reservations'));
+      if (snap.empty) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-light);">Aucune réservation pour le moment.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      snap.forEach(doc => {
+        const d = doc.data();
+        const created = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString('fr-FR') : '—';
+        tbody.innerHTML += `<tr>
+          <td>${d.name}</td>
+          <td><a href="tel:${d.phone}">${d.phone}</a></td>
+          <td>${d.date}</td>
+          <td>${d.guests}</td>
+          <td>${d.message || '—'}</td>
+          <td>${created}</td>
+        </tr>`;
+      });
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--coral);text-align:center;padding:24px;">${err.message}</td></tr>`;
+    }
+  }
+
+  /* ---- Press Enter for dashboard ---- */
+  document.getElementById('dashPassword').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkDashboardPass();
+  });
+</script>
+</body>
+</html>
